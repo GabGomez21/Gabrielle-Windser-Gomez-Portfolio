@@ -39,27 +39,29 @@ export default function ProjectsScreen() {
 
   if (loading && !data) {
     return (
-      <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#34d399" />
-        <Text className="text-slate-400 text-sm mt-3">Loading projects...</Text>
+      <View className="flex-1 bg-light-surface items-center justify-center p-6">
+        <ActivityIndicator size="large" color="#7800CE" />
+        <Text className="text-light-on-surface-variant text-sm mt-3">
+          Loading portfolio...
+        </Text>
       </View>
     );
   }
 
   if (error || !data) {
     return (
-      <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <Text className="text-slate-100 text-lg font-bold">
+      <View className="flex-1 bg-light-surface items-center justify-center p-6">
+        <Text className="text-light-on-surface text-lg font-bold">
           Unable to load projects
         </Text>
-        <Text className="text-slate-400 text-sm mt-2 text-center">
+        <Text className="text-light-on-surface-variant text-sm mt-2 text-center">
           {error ?? "No projects were returned by the active data handler."}
         </Text>
       </View>
     );
   }
 
-  const pageTitle = `Projects — ${data.profile.displayName}`;
+  const pageTitle = `Portfolio — ${data.profile.displayName}`;
 
   return (
     <>
@@ -67,22 +69,21 @@ export default function ProjectsScreen() {
         <title>{pageTitle}</title>
         <meta
           name="description"
-          content={`Explore cross-platform Expo, React.js, Node.js, and TypeScript projects built by ${data.profile.displayName}.`}
+          content={`Explore cross-platform Expo, React.js, Node.js, and TypeScript case studies built by ${data.profile.displayName}.`}
         />
         <meta property="og:title" content={pageTitle} />
       </Head>
 
-      <ScrollView className="flex-1 bg-slate-950">
-        <Container className="py-8 sm:py-12">
+      <ScrollView className="flex-1 bg-light-surface-container-low/40">
+        <Container className="py-10 sm:py-14">
           <SectionHeader
-            eyebrow="Engineering Portfolio"
-            title="Projects & Case Studies"
-            subtitle="Filter builds by technology stack. Each project is architected with clean TypeScript contracts and static/cross-platform readiness."
-            accent="emerald"
+            eyebrow="PORTFOLIO HIGHLIGHTS"
+            title="Featured Work & Case Studies"
+            subtitle="Filter builds by technology stack. Every case study is backed by strict TypeScript models and decoupled repository architecture."
           />
 
-          {/* Tech-Tag Filter Bar */}
-          <View className="flex-row flex-wrap items-center gap-2 mb-8">
+          {/* Tech-Tag Filter Chips */}
+          <View className="flex-row flex-wrap items-center gap-2 mb-6">
             {availableTags.map((tag) => {
               const active = selectedTag === tag;
               return (
@@ -91,15 +92,17 @@ export default function ProjectsScreen() {
                   onPress={() => setSelectedTag(tag)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  className={`px-3.5 py-2 rounded-xl border transition-colors ${
+                  className={`px-4 py-2 rounded-full border transition-colors ${
                     active
-                      ? "bg-emerald-500 border-emerald-400"
-                      : "bg-slate-900 border-slate-800 hover:border-slate-700"
+                      ? "bg-light-primary border-light-primary"
+                      : "bg-light-surface-container-lowest border-light-outline-variant hover:bg-light-surface-container"
                   }`}
                 >
                   <Text
                     className={`text-xs sm:text-sm font-semibold ${
-                      active ? "text-slate-950" : "text-slate-300"
+                      active
+                        ? "text-light-on-primary"
+                        : "text-light-on-surface"
                     }`}
                   >
                     {tag}
@@ -109,35 +112,33 @@ export default function ProjectsScreen() {
             })}
           </View>
 
-          {/* Filtered Count */}
-          <Text className="text-xs font-medium text-slate-400 mb-4">
+          <Text className="text-xs font-medium text-light-on-surface-variant mb-5">
             Showing {filteredProjects.length}{" "}
             {filteredProjects.length === 1 ? "project" : "projects"}
             {selectedTag !== ALL_TAG ? ` tagged "${selectedTag}"` : ""}
           </Text>
 
-          {/* Responsive Projects Grid */}
           {filteredProjects.length > 0 ? (
-            <View className="flex-col md:flex-row md:flex-wrap -mx-2.5">
+            <View className="flex-col md:flex-row md:flex-wrap -mx-3">
               {filteredProjects.map((project) => (
                 <View
                   key={project.slug}
-                  className="w-full md:w-1/2 lg:w-1/3 px-2.5 mb-5 flex"
+                  className="w-full md:w-1/2 lg:w-1/3 px-3 mb-6 flex"
                 >
                   <ProjectCard project={project} />
                 </View>
               ))}
             </View>
           ) : (
-            <View className="bg-slate-900 border border-slate-800 rounded-2xl p-8 items-center">
-              <Text className="text-slate-200 font-semibold text-base">
+            <View className="bg-light-surface-container-lowest border border-light-surface-container rounded-2xl p-8 items-center">
+              <Text className="text-light-on-surface font-semibold text-base">
                 No projects match &ldquo;{selectedTag}&rdquo;
               </Text>
               <Pressable
                 onPress={() => setSelectedTag(ALL_TAG)}
-                className="mt-4 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40"
+                className="mt-4 px-4 py-2 rounded-full bg-light-primary"
               >
-                <Text className="text-sm font-semibold text-emerald-400">
+                <Text className="text-sm font-semibold text-light-on-primary">
                   Reset Filter
                 </Text>
               </Pressable>

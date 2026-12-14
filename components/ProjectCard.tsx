@@ -20,58 +20,56 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`View case study for ${project.title}`}
-        className="flex-1 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-emerald-500/60 active:opacity-90 transition-colors"
+        className="flex-1 bg-light-surface-container-lowest border border-light-surface-container rounded-2xl p-5 shadow-sm hover:border-light-primary/40 active:opacity-95 transition-colors justify-between"
       >
-        <View className="w-full aspect-[16/9] bg-slate-950 border-b border-slate-800 overflow-hidden">
-          <Image
-            source={{ uri: project.thumbnail }}
-            contentFit="cover"
-            transition={200}
-            accessibilityLabel={`${project.title} preview banner`}
-            style={{ width: "100%", height: "100%" }}
-          />
-        </View>
+        <View>
+          <View className="w-full aspect-[16/10] bg-light-surface-container-low rounded-xl overflow-hidden mb-4 border border-light-surface-container">
+            <Image
+              source={{ uri: project.thumbnail }}
+              contentFit="cover"
+              transition={200}
+              accessibilityLabel={`${project.title} preview banner`}
+              style={{ width: "100%", height: "100%" }}
+            />
+          </View>
 
-        <View className="p-5 flex-1 justify-between">
-          <View>
-            <View className="flex-row items-center justify-between gap-2 mb-2">
-              <Text className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                {project.role}
-              </Text>
-              <Text className="text-xs font-medium text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800">
-                {project.year}
-              </Text>
-            </View>
-
-            <Text className="text-lg font-bold text-slate-100 leading-snug">
-              {project.title}
+          <View className="flex-row items-center justify-between gap-2 mb-1.5">
+            <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+              {project.categoryLabel}
             </Text>
-
-            <Text className="text-sm text-slate-400 mt-2 leading-6">
-              {project.shortSummary}
+            <Text className="text-xs font-medium text-light-on-surface-variant">
+              {project.year}
             </Text>
           </View>
 
-          <View className="mt-4 pt-4 border-t border-slate-800/80">
-            <View className="flex-row flex-wrap gap-1.5 mb-3">
-              {project.techTags.map((tag) => (
-                <View
-                  key={tag}
-                  className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800"
-                >
-                  <Text className="text-xs font-medium text-slate-300">
-                    {tag}
-                  </Text>
-                </View>
-              ))}
-            </View>
+          <Text className="text-lg font-bold text-light-on-surface leading-snug">
+            {project.title}
+          </Text>
 
-            <View className="flex-row items-center gap-1.5">
-              <Text className="text-sm font-semibold text-emerald-400">
-                View Case Study
-              </Text>
-              <Feather name="arrow-right" size={15} color="#34d399" />
-            </View>
+          <Text className="text-sm text-light-on-surface-variant mt-2 leading-6">
+            {project.shortSummary}
+          </Text>
+        </View>
+
+        <View className="mt-5 pt-4 border-t border-light-surface-container">
+          <View className="flex-row flex-wrap gap-1.5 mb-4">
+            {project.techTags.map((tag) => (
+              <View
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant/60"
+              >
+                <Text className="text-[11px] font-semibold text-light-on-surface">
+                  {tag}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View className="flex-row items-center gap-1.5">
+            <Text className="text-sm font-semibold text-light-primary">
+              View Case Study
+            </Text>
+            <Feather name="arrow-right" size={15} color="#7800CE" />
           </View>
         </View>
       </Pressable>

@@ -15,32 +15,28 @@ export function SectionHeader({
   eyebrow,
   title,
   subtitle,
-  accent = "emerald",
+  accent = "primary",
   rightSlot,
   className = "",
 }: SectionHeaderProps) {
   const eyebrowColor =
-    accent === "amber" ? "text-amber-400" : "text-emerald-400";
-  const barColor = accent === "amber" ? "bg-amber-400" : "bg-emerald-400";
+    accent === "tertiary" ? "text-light-tertiary" : "text-light-primary";
 
   return (
     <View
-      className={`flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6 ${className}`}
+      className={`flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 ${className}`}
     >
       <View className="flex-1">
-        <View className="flex-row items-center gap-2 mb-1.5">
-          <View className={`h-1.5 w-6 rounded-full ${barColor}`} />
-          <Text
-            className={`text-xs font-semibold uppercase tracking-widest ${eyebrowColor}`}
-          >
-            {eyebrow}
-          </Text>
-        </View>
-        <Text className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+        <Text
+          className={`text-xs font-semibold uppercase tracking-widest mb-2 ${eyebrowColor}`}
+        >
+          {eyebrow}
+        </Text>
+        <Text className="text-2xl sm:text-3xl lg:text-4xl font-bold text-light-on-surface tracking-tight leading-tight">
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-sm sm:text-base text-slate-400 mt-1.5 leading-6 max-w-2xl">
+          <Text className="text-sm sm:text-base text-light-on-surface-variant mt-2.5 leading-6 max-w-2xl">
             {subtitle}
           </Text>
         ) : null}

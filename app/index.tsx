@@ -2,40 +2,93 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { Link } from "expo-router";
 import Head from "expo-router/head";
+import { useMemo, useState, type ComponentProps } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { Container } from "../components/Container";
+import { ExternalLink } from "../components/ExternalLink";
 import { ProjectCard } from "../components/ProjectCard";
 import { SectionHeader } from "../components/SectionHeader";
 import { usePortfolio } from "../hooks/usePortfolio";
+import type { ProjectCategory } from "../types/portfolio";
+
+type IoniconName = ComponentProps<typeof Ionicons>["name"];
+
+type FilterOption = "all" | ProjectCategory;
+
+const PROJECT_FILTERS: readonly { id: FilterOption; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "tech", label: "Tech & Data" },
+  { id: "culinary", label: "Culinary" },
+  { id: "ops", label: "Operations" },
+];
+
+const ABOUT_CHIPS: readonly { icon: IoniconName; label: string }[] = [
+  { icon: "code-slash-outline", label: "Computer Science" },
+  { icon: "bar-chart-outline", label: "Data Analytics" },
+  { icon: "restaurant-outline", label: "Culinary & F&B" },
+  { icon: "medkit-outline", label: "Combat Medic & Lead" },
+];
 
 export default function HomeScreen() {
   const { data, loading, error } = usePortfolio();
+  const [selectedCategory, setSelectedCategory] = useState<FilterOption>("all");
+
+  const filteredProjects = useMemo(() => {
+    if (!data) {
+      return [];
+    }
+    if (selectedCategory === "all") {
+      return data.projects;
+    }
+    return data.projects.filter(
+      (project) => project.category === selectedCategory
+    );
+  }, [data, selectedCategory]);
 
   if (loading && !data) {
     return (
-      <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#34d399" />
-        <Text className="text-slate-400 text-sm mt-3">Loading portfolio...</Text>
+      <View className="flex-1 bg-light-surface items-center justify-center p-6">
+        <ActivityIndicator size="large" color="#7800CE" />
+        <Text className="text-light-on-surface-variant text-sm mt-3">
+          Loading portfolio...
+        </Text>
       </View>
     );
   }
 
   if (error || !data) {
     return (
-      <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <Text className="text-slate-100 text-lg font-bold">
+      <View className="flex-1 bg-light-surface items-center justify-center p-6">
+        <Text className="text-light-on-surface text-lg font-bold">
           Unable to load portfolio
         </Text>
-        <Text className="text-slate-400 text-sm mt-2 text-center">
+        <Text className="text-light-on-surface-variant text-sm mt-2 text-center">
           {error ?? "No portfolio records were returned by the active handler."}
         </Text>
       </View>
     );
   }
 
-  const { profile, highlights, skills, projects } = data;
-  const featuredProjects = projects.filter((project) => project.featured);
-  const pageTitle = `${profile.displayName} — Software Developer & Philippine Army Reservist`;
+  const { profile, highlights, education, experience, certifications, socialLinks } =
+    data;
+
+  const emailLink =
+    socialLinks.find((link) => link.platform === "email")?.url ??
+    "mailto:gabrielle.gomez@example.com";
+
+  const militaryRole = experience.find((item) => item.category === "military");
+  const campusRoles = experience.filter((item) => item.category === "campus");
+  const hospitalityRole = experience.find(
+    (item) => item.category === "hospitality"
+  );
+  const leadershipSeminar = certifications.find(
+    (item) => item.category === "leadership"
+  );
+  const credentialCards = certifications.filter(
+    (item) => item.category !== "leadership"
+  );
+
+  const pageTitle = `${profile.displayName} — Portfolio`;
 
   return (
     <>
@@ -49,257 +102,364 @@ export default function HomeScreen() {
       </Head>
 
       <ScrollView
-        className="flex-1 bg-slate-950"
+        className="flex-1 bg-light-surface"
         contentContainerStyle={{ flexGrow: 1 }}
       >
         {/* Hero Section */}
-        <View className="border-b border-slate-900 bg-slate-950 pt-8 pb-12 sm:pt-14 sm:pb-16">
+        <View className="relative overflow-hidden bg-light-surface py-12 sm:py-16">
+          {/* Soft pastel lavender-to-mint atmospheric backdrop on desktop right */}
+          <View
+            pointerEvents="none"
+            className="hidden lg:flex absolute top-0 bottom-0 right-0 w-1/2 bg-lavender-glow/55"
+          />
+          <View
+            pointerEvents="none"
+            className="hidden lg:flex absolute bottom-0 right-0 w-2/5 h-64 bg-mint-glow/75 rounded-tl-full"
+          />
+
           <Container>
-            <View className="flex-col md:flex-row items-center md:items-center gap-8 md:gap-12">
-              {/* Profile Photo Placeholder */}
-              <View className="items-center justify-center shrink-0">
-                <View className="p-1.5 rounded-3xl bg-slate-900 border border-slate-800 shadow-lg">
-                  <View className="w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-slate-950">
+            <View className="flex-col lg:flex-row items-center gap-10 lg:gap-12">
+              {/* Left Column: Intro + CTAs + 3 KPI Stat Cards */}
+              <View className="w-full lg:flex-1">
+                <Text className="text-4xl sm:text-5xl font-extrabold text-light-on-surface tracking-tight leading-tight">
+                  Hello, I&apos;m{"\n"}
+                  {profile.displayName}
+                </Text>
+
+                <Text className="text-base sm:text-lg text-light-on-surface-variant mt-4 leading-7 max-w-2xl">
+                  {profile.shortIntro}
+                </Text>
+
+                {/* Primary & Secondary Buttons */}
+                <View className="flex-row flex-wrap items-center gap-3.5 mt-7">
+                  <Link href="/contact" asChild>
+                    <Pressable
+                      accessibilityRole="link"
+                      className="px-6 py-3.5 rounded-lg bg-light-primary hover:bg-light-primary-container active:opacity-90 shadow-sm"
+                    >
+                      <Text className="text-sm sm:text-base font-semibold text-light-on-primary">
+                        Say Hello!
+                      </Text>
+                    </Pressable>
+                  </Link>
+
+                  <Link href="/projects" asChild>
+                    <Pressable
+                      accessibilityRole="link"
+                      className="px-6 py-3.5 rounded-lg border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low active:opacity-90"
+                    >
+                      <Text className="text-sm sm:text-base font-semibold text-light-on-surface">
+                        Explore Work
+                      </Text>
+                    </Pressable>
+                  </Link>
+                </View>
+
+                {/* 3-Column KPI Stat Strip */}
+                <View className="flex-col sm:flex-row gap-3 mt-9">
+                  {highlights.map((stat) => (
+                    <View
+                      key={stat.id}
+                      className="flex-1 bg-light-surface-container-low rounded-xl px-4 py-5 items-center justify-center border border-light-surface-container"
+                    >
+                      <Text className="text-2xl sm:text-3xl font-extrabold text-light-on-surface">
+                        {stat.metric}
+                      </Text>
+                      <Text className="text-xs sm:text-sm text-light-on-surface-variant text-center mt-1">
+                        {stat.title}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              {/* Right Column: Elevated Portrait Card */}
+              <View className="w-full max-w-md lg:w-[420px] shrink-0">
+                <View className="bg-light-surface-container-lowest rounded-3xl p-2.5 shadow-xl border border-light-surface-container">
+                  <View className="w-full h-96 lg:h-[440px] rounded-2xl overflow-hidden bg-light-surface-container-lowest">
                     <Image
-                      source={{ uri: profile.avatarUri }}
+                      source={profile.avatarSource}
                       contentFit="cover"
+                      contentPosition="top"
                       transition={200}
-                      accessibilityLabel={`Portrait placeholder for ${profile.displayName}`}
+                      accessibilityLabel={`Formal portrait of ${profile.fullName}`}
                       style={{ width: "100%", height: "100%" }}
                     />
                   </View>
                 </View>
-
-                <View className="flex-row items-center gap-2 mt-3 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30">
-                  <Ionicons name="shield-checkmark" size={13} color="#fbbf24" />
-                  <Text className="text-xs font-semibold text-amber-400">
-                    1301st IB (CAMANAVA) • Class Kampilan
-                  </Text>
-                </View>
-              </View>
-
-              {/* Hero Copy & CTAs */}
-              <View className="flex-1 items-center md:items-start">
-                <View className="flex-row flex-wrap items-center justify-center md:justify-start gap-2 mb-4">
-                  <View className="flex-row items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35">
-                    <View className="h-2 w-2 rounded-full bg-emerald-400" />
-                    <Text className="text-xs font-semibold text-emerald-400">
-                      Hi, I&apos;m {profile.greetingName}
-                    </Text>
-                  </View>
-
-                  <View className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800">
-                    <Text className="text-xs font-medium text-slate-300">
-                      Also known as: {profile.nicknames.join(" • ")}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-100 tracking-tight text-center md:text-left leading-tight">
-                  {profile.displayName}
-                </Text>
-
-                <Text className="text-base sm:text-lg font-semibold text-emerald-400 mt-2.5 text-center md:text-left leading-7">
-                  {profile.headline}
-                </Text>
-
-                <Text className="text-sm sm:text-base text-slate-400 mt-4 leading-7 text-center md:text-left max-w-2xl">
-                  {profile.shortIntro}
-                </Text>
-
-                <View className="flex-row items-center gap-2 mt-4">
-                  <Ionicons name="location-outline" size={16} color="#94a3b8" />
-                  <Text className="text-xs sm:text-sm text-slate-400">
-                    {profile.location}
-                  </Text>
-                </View>
-
-                {/* Primary CTA Buttons */}
-                <View className="flex-row flex-wrap items-center justify-center md:justify-start gap-3 mt-7">
-                  <Link href="/projects" asChild>
-                    <Pressable
-                      accessibilityRole="link"
-                      className="flex-row items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:opacity-90"
-                    >
-                      <Text className="text-sm font-bold text-slate-950">
-                        View Projects
-                      </Text>
-                      <Feather name="arrow-right" size={16} color="#020617" />
-                    </Pressable>
-                  </Link>
-
-                  <Link href="/about" asChild>
-                    <Pressable
-                      accessibilityRole="link"
-                      className="flex-row items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/60 active:opacity-90"
-                    >
-                      <Ionicons
-                        name="ribbon-outline"
-                        size={16}
-                        color="#fbbf24"
-                      />
-                      <Text className="text-sm font-semibold text-slate-100">
-                        My Credentials
-                      </Text>
-                    </Pressable>
-                  </Link>
-
-                  <Link href="/contact" asChild>
-                    <Pressable
-                      accessibilityRole="link"
-                      className="flex-row items-center gap-2 px-4 py-3 rounded-xl bg-transparent border border-slate-800 hover:border-slate-600 active:opacity-90"
-                    >
-                      <Text className="text-sm font-medium text-slate-300">
-                        Contact
-                      </Text>
-                    </Pressable>
-                  </Link>
-                </View>
               </View>
             </View>
           </Container>
         </View>
 
-        {/* Quick Highlights Strip */}
-        <View className="py-10 border-b border-slate-900">
+        {/* About & Education Journey Section */}
+        <View className="bg-light-surface-container-low/60 border-t border-light-surface-container py-16">
           <Container>
-            <View className="flex-col md:flex-row gap-4">
-              {highlights.map((item) => {
-                const isAmber = item.accent === "amber";
-                return (
-                  <View
-                    key={item.id}
-                    className="flex-1 bg-slate-900 border border-slate-800 rounded-2xl p-5"
-                  >
-                    <View className="flex-row items-center gap-2 mb-2">
-                      <View
-                        className={`h-2 w-2 rounded-full ${
-                          isAmber ? "bg-amber-400" : "bg-emerald-400"
-                        }`}
-                      />
-                      <Text
-                        className={`text-xs font-semibold uppercase tracking-wider ${
-                          isAmber ? "text-amber-400" : "text-emerald-400"
-                        }`}
-                      >
-                        {item.eyebrow}
+            <View className="flex-col lg:flex-row items-start gap-8 lg:gap-10">
+              {/* Left: Bio & Discipline Chips */}
+              <View className="w-full lg:w-5/12">
+                <Text className="text-xs font-semibold uppercase tracking-widest text-light-primary mb-2">
+                  ABOUT ME
+                </Text>
+                <Text className="text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-snug">
+                  Curious builder, reliable teammate, and servant leader
+                </Text>
+
+                <Text className="text-sm sm:text-base text-light-on-surface-variant mt-4 leading-7">
+                  Hi! I&apos;m {profile.fullName}—you can call me{" "}
+                  {profile.nicknames.slice(0, -1).join(", ")}, or{" "}
+                  {profile.nicknames[profile.nicknames.length - 1]}. Born on{" "}
+                  {profile.dateOfBirth} ({profile.age}), I&apos;m pursuing my
+                  Bachelor of Science in Computer Science while staying active
+                  in campus sports operations, culinary service, and the
+                  Philippine Army Reserve Force.
+                </Text>
+
+                <View className="flex-row flex-wrap gap-2.5 mt-6">
+                  {ABOUT_CHIPS.map((chip) => (
+                    <View
+                      key={chip.label}
+                      className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant"
+                    >
+                      <Ionicons name={chip.icon} size={15} color="#7800CE" />
+                      <Text className="text-xs sm:text-sm font-semibold text-light-on-surface">
+                        {chip.label}
                       </Text>
                     </View>
-                    <Text className="text-lg font-bold text-slate-100">
-                      {item.title}
-                    </Text>
-                    <Text className="text-sm text-slate-400 mt-1 leading-5">
-                      {item.detail}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          </Container>
-        </View>
+                  ))}
+                </View>
 
-        {/* Core Tech Stack & Multidisciplinary Skills */}
-        <View className="py-12 border-b border-slate-900">
-          <Container>
-            <SectionHeader
-              eyebrow="Core Capabilities"
-              title="Tech Stack & Field Discipline"
-              subtitle="Bridging full-stack TypeScript development with operational rigor from hospitality service and Philippine Army Reserve leadership."
-              accent="emerald"
-            />
-
-            <View className="flex-col md:flex-row gap-5">
-              {skills.map((category) => {
-                const isAmber = category.accent === "amber";
-                return (
-                  <View
-                    key={category.id}
-                    className="flex-1 bg-slate-900 border border-slate-800 rounded-2xl p-5"
-                  >
-                    <View className="flex-row items-center gap-2.5 mb-2">
-                      <View
-                        className={`h-8 w-8 rounded-lg items-center justify-center border ${
-                          isAmber
-                            ? "bg-amber-500/10 border-amber-500/30"
-                            : "bg-emerald-500/10 border-emerald-500/30"
-                        }`}
-                      >
-                        <Ionicons
-                          name={
-                            category.id === "skills-software"
-                              ? "code-slash"
-                              : category.id === "skills-hospitality"
-                                ? "restaurant-outline"
-                                : "shield-outline"
-                          }
-                          size={16}
-                          color={isAmber ? "#fbbf24" : "#34d399"}
-                        />
-                      </View>
-                      <Text className="text-base font-bold text-slate-100 flex-1">
-                        {category.title}
-                      </Text>
-                    </View>
-
-                    <Text className="text-xs text-slate-400 leading-5 mb-4">
-                      {category.subtitle}
-                    </Text>
-
-                    <View className="flex-row flex-wrap gap-2">
-                      {category.skills.map((skill) => (
-                        <View
-                          key={skill}
-                          className={`px-3 py-1.5 rounded-lg border ${
-                            isAmber
-                              ? "bg-amber-500/10 border-amber-500/25"
-                              : "bg-emerald-500/10 border-emerald-500/25"
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs font-semibold ${
-                              isAmber ? "text-amber-300" : "text-emerald-300"
-                            }`}
-                          >
-                            {skill}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </Container>
-        </View>
-
-        {/* Featured Projects Grid */}
-        <View className="py-12">
-          <Container>
-            <SectionHeader
-              eyebrow="Selected Work"
-              title="Featured Projects"
-              subtitle="Cross-platform web and mobile builds crafted with React.js, Expo, Node.js, and strict TypeScript."
-              accent="emerald"
-              rightSlot={
-                <Link href="/projects" asChild>
+                <Link href="/about" asChild>
                   <Pressable
                     accessibilityRole="link"
-                    className="flex-row items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50"
+                    className="self-start flex-row items-center gap-1.5 mt-6"
                   >
-                    <Text className="text-sm font-semibold text-emerald-400">
-                      All Projects
+                    <Text className="text-sm font-semibold text-light-primary">
+                      View Full Credentials &amp; Timelines
                     </Text>
-                    <Feather name="arrow-right" size={14} color="#34d399" />
+                    <Feather name="arrow-right" size={15} color="#7800CE" />
                   </Pressable>
                 </Link>
+              </View>
+
+              {/* Right: Education Journey Card (2x2 Grid) */}
+              <View className="w-full lg:flex-1 bg-light-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-sm border border-light-surface-container">
+                <View className="flex-row items-center justify-between gap-3 mb-6">
+                  <Text className="text-xl font-bold text-light-on-surface">
+                    Education Journey
+                  </Text>
+                  <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+                    2018 – PRESENT
+                  </Text>
+                </View>
+
+                <View className="flex-col sm:flex-row sm:flex-wrap -mx-2">
+                  {education.map((edu, index) => (
+                    <View
+                      key={edu.id}
+                      className="w-full sm:w-1/2 px-2 mb-4 flex"
+                    >
+                      <View className="flex-1 rounded-2xl bg-light-surface-container-low p-4 border border-light-surface-container justify-between">
+                        <View>
+                          <Text
+                            className={`text-[11px] font-semibold uppercase tracking-wider mb-1 ${
+                              index === 0
+                                ? "text-light-primary"
+                                : "text-light-on-surface-variant"
+                            }`}
+                          >
+                            {edu.status}
+                          </Text>
+                          <Text className="text-base font-bold text-light-on-surface leading-snug">
+                            {edu.institution}
+                          </Text>
+                        </View>
+                        <Text className="text-xs sm:text-sm text-light-on-surface-variant mt-2.5 leading-5">
+                          {edu.degree}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
+          </Container>
+        </View>
+
+        {/* Experience & Service Section (2x2 Grid) */}
+        <View className="bg-light-surface py-16">
+          <Container>
+            <SectionHeader
+              eyebrow="EXPERIENCE & SERVICE"
+              title="Leadership across technology, hospitality, and reserve service"
+            />
+
+            <View className="flex-col md:flex-row md:flex-wrap -mx-3">
+              {/* Card 1: Reserve Force */}
+              {militaryRole ? (
+                <View className="w-full md:w-1/2 px-3 mb-6 flex">
+                  <View className="flex-1 bg-light-surface-container-low rounded-2xl p-6 border border-light-surface-container">
+                    <View className="flex-row items-center justify-between gap-3 mb-4">
+                      <View className="w-10 h-10 rounded-lg bg-light-primary items-center justify-center">
+                        <Ionicons
+                          name="shield-checkmark-outline"
+                          size={20}
+                          color="#FFFFFF"
+                        />
+                      </View>
+                      <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+                        {militaryRole.badge}
+                      </Text>
+                    </View>
+                    <Text className="text-lg font-bold text-light-on-surface">
+                      Combat Medic &amp; Platoon Leader
+                    </Text>
+                    <Text className="text-xs sm:text-sm font-medium text-light-on-surface-variant mt-1">
+                      {militaryRole.organization} • {militaryRole.unitOrOffice}
+                    </Text>
+                    <Text className="text-sm text-light-on-surface-variant mt-3 leading-6">
+                      {militaryRole.summary}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
+              {/* Card 2: PE Dept & Sport Center + ACES */}
+              {campusRoles.length > 0 ? (
+                <View className="w-full md:w-1/2 px-3 mb-6 flex">
+                  <View className="flex-1 bg-light-surface-container-low rounded-2xl p-6 border border-light-surface-container">
+                    <View className="flex-row items-center justify-between gap-3 mb-4">
+                      <View className="w-10 h-10 rounded-lg bg-light-primary items-center justify-center">
+                        <Ionicons
+                          name="basketball-outline"
+                          size={20}
+                          color="#FFFFFF"
+                        />
+                      </View>
+                      <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+                        CAMPUS OPERATIONS
+                      </Text>
+                    </View>
+                    <Text className="text-lg font-bold text-light-on-surface">
+                      Staff &amp; Operation Committee
+                    </Text>
+                    <Text className="text-xs sm:text-sm font-medium text-light-on-surface-variant mt-1">
+                      PE Dept. &amp; Sport Center Development Office • ACES
+                      Association
+                    </Text>
+                    <Text className="text-sm text-light-on-surface-variant mt-3 leading-6">
+                      Supporting facility scheduling, event logistics, and
+                      student coordination under Sports Director Dr. Jennifer G.
+                      Delacruz and ACES.
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
+              {/* Card 3: Culinary */}
+              {hospitalityRole ? (
+                <View className="w-full md:w-1/2 px-3 mb-6 flex">
+                  <View className="flex-1 bg-light-surface-container-low rounded-2xl p-6 border border-light-surface-container">
+                    <View className="flex-row items-center justify-between gap-3 mb-4">
+                      <View className="w-10 h-10 rounded-lg bg-light-primary items-center justify-center">
+                        <Ionicons
+                          name="restaurant-outline"
+                          size={20}
+                          color="#FFFFFF"
+                        />
+                      </View>
+                      <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+                        {hospitalityRole.badge}
+                      </Text>
+                    </View>
+                    <Text className="text-lg font-bold text-light-on-surface">
+                      {hospitalityRole.role}
+                    </Text>
+                    <Text className="text-xs sm:text-sm font-medium text-light-on-surface-variant mt-1">
+                      {hospitalityRole.organization}
+                    </Text>
+                    <Text className="text-sm text-light-on-surface-variant mt-3 leading-6">
+                      {hospitalityRole.summary}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
+              {/* Card 4: Leadership & Youth Advocacy */}
+              {leadershipSeminar ? (
+                <View className="w-full md:w-1/2 px-3 mb-6 flex">
+                  <View className="flex-1 bg-light-surface-container-low rounded-2xl p-6 border border-light-surface-container">
+                    <View className="flex-row items-center justify-between gap-3 mb-4">
+                      <View className="w-10 h-10 rounded-lg bg-light-primary items-center justify-center">
+                        <Ionicons
+                          name="megaphone-outline"
+                          size={20}
+                          color="#FFFFFF"
+                        />
+                      </View>
+                      <Text className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+                        {leadershipSeminar.dateOrStatus}
+                      </Text>
+                    </View>
+                    <Text className="text-lg font-bold text-light-on-surface">
+                      Leadership &amp; Youth Advocacy
+                    </Text>
+                    <Text className="text-xs sm:text-sm font-medium text-light-on-surface-variant mt-1">
+                      {leadershipSeminar.title}
+                    </Text>
+                    <Text className="text-sm text-light-on-surface-variant mt-3 leading-6">
+                      {leadershipSeminar.description}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          </Container>
+        </View>
+
+        {/* Featured Portfolio & Projects Section */}
+        <View className="bg-light-surface-container-low/60 border-t border-light-surface-container py-16">
+          <Container>
+            <SectionHeader
+              eyebrow="PORTFOLIO HIGHLIGHTS"
+              title="Featured Work & Case Studies"
+              rightSlot={
+                <View className="flex-row flex-wrap items-center gap-2">
+                  {PROJECT_FILTERS.map((filter) => {
+                    const active = selectedCategory === filter.id;
+                    return (
+                      <Pressable
+                        key={filter.id}
+                        onPress={() => setSelectedCategory(filter.id)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        className={`px-4 py-2 rounded-full border transition-colors ${
+                          active
+                            ? "bg-light-primary border-light-primary"
+                            : "bg-light-surface-container-lowest border-light-outline-variant hover:bg-light-surface-container"
+                        }`}
+                      >
+                        <Text
+                          className={`text-xs sm:text-sm font-semibold ${
+                            active
+                              ? "text-light-on-primary"
+                              : "text-light-on-surface"
+                          }`}
+                        >
+                          {filter.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               }
             />
 
-            <View className="flex-col md:flex-row md:flex-wrap -mx-2.5">
-              {featuredProjects.map((project) => (
+            <View className="flex-col md:flex-row md:flex-wrap -mx-3">
+              {filteredProjects.map((project) => (
                 <View
                   key={project.slug}
-                  className="w-full md:w-1/2 lg:w-1/3 px-2.5 mb-5 flex"
+                  className="w-full md:w-1/2 lg:w-1/3 px-3 mb-6 flex"
                 >
                   <ProjectCard project={project} />
                 </View>
@@ -308,37 +468,132 @@ export default function HomeScreen() {
           </Container>
         </View>
 
+        {/* Verified Skills & National Certificates Section */}
+        <View className="bg-light-surface py-16">
+          <Container>
+            <SectionHeader
+              eyebrow="CERTIFICATIONS"
+              title="Verified Skills & National Certificates"
+            />
+
+            <View className="flex-col md:flex-row gap-6">
+              {credentialCards.map((cert) => {
+                const iconName: IoniconName =
+                  cert.id === "cert-data-analytics"
+                    ? "stats-chart-outline"
+                    : cert.id === "cert-tesda-fb"
+                      ? "restaurant-outline"
+                      : "shield-checkmark-outline";
+
+                return (
+                  <View
+                    key={cert.id}
+                    className="flex-1 rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-6"
+                  >
+                    <View className="w-11 h-11 rounded-xl bg-light-surface-container-low items-center justify-center mb-4">
+                      <Ionicons name={iconName} size={22} color="#7800CE" />
+                    </View>
+                    <Text className="text-lg font-bold text-light-on-surface leading-snug">
+                      {cert.title}
+                    </Text>
+                    <Text className="text-sm text-light-on-surface-variant mt-2 leading-6">
+                      {cert.description}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </Container>
+        </View>
+
+        {/* Contact CTA & Quick Details Section */}
+        <View className="bg-light-surface-container-low border-t border-light-surface-container py-16">
+          <Container>
+            <View className="bg-light-surface-container-lowest rounded-3xl p-6 sm:p-10 shadow-md border border-light-surface-container flex-col lg:flex-row items-center gap-8 lg:gap-10">
+              <View className="w-full lg:flex-1">
+                <Text className="text-xs font-semibold uppercase tracking-widest text-light-primary mb-2">
+                  GET IN TOUCH
+                </Text>
+                <Text className="text-2xl sm:text-3xl font-bold text-light-on-surface tracking-tight leading-snug">
+                  Let&apos;s collaborate on your next project or team
+                </Text>
+                <Text className="text-sm sm:text-base text-light-on-surface-variant mt-3 leading-6 max-w-xl">
+                  {profile.availabilityNote}
+                </Text>
+
+                <View className="flex-row flex-wrap items-center gap-4 mt-6">
+                  <ExternalLink
+                    href={emailLink}
+                    accessibilityLabel="Send email to Gabrielle Gomez"
+                    className="flex-row items-center gap-2 px-6 py-3.5 rounded-lg bg-light-primary hover:bg-light-primary-container active:opacity-90 shadow-sm"
+                  >
+                    <Ionicons name="mail-outline" size={18} color="#FFFFFF" />
+                    <Text className="text-sm sm:text-base font-semibold text-light-on-primary">
+                      Say Hello!
+                    </Text>
+                  </ExternalLink>
+
+                  <Text className="text-sm text-light-on-surface-variant">
+                    Caloocan / CAMANAVA, Philippines
+                  </Text>
+                </View>
+              </View>
+
+              {/* Quick Details Card */}
+              <View className="w-full lg:w-5/12 bg-light-surface-container-low rounded-2xl p-6 border border-light-surface-container">
+                <Text className="text-base font-bold text-light-on-surface mb-4">
+                  Quick Details
+                </Text>
+
+                <View className="flex-row items-center justify-between gap-4 pb-3 border-b border-light-outline-variant/60">
+                  <Text className="text-sm text-light-on-surface-variant">
+                    Preferred Name
+                  </Text>
+                  <Text className="text-sm font-semibold text-light-on-surface">
+                    Gab / Gabby
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center justify-between gap-4 py-3 border-b border-light-outline-variant/60">
+                  <Text className="text-sm text-light-on-surface-variant">
+                    Degree
+                  </Text>
+                  <Text className="text-sm font-semibold text-light-on-surface">
+                    BS Computer Science
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center justify-between gap-4 pt-3">
+                  <Text className="text-sm text-light-on-surface-variant">
+                    Unit
+                  </Text>
+                  <Text className="text-sm font-semibold text-light-on-surface">
+                    1301st Infantry Bn.
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </Container>
+        </View>
+
         {/* Footer */}
-        <View className="border-t border-slate-900 py-8 mt-auto">
+        <View className="bg-light-surface border-t border-light-surface-container py-6 mt-auto">
           <Container>
             <View className="flex-col sm:flex-row items-center justify-between gap-3">
-              <Text className="text-xs text-slate-500 text-center sm:text-left">
-                © {new Date().getFullYear()} {profile.fullName}. Built with Expo
-                Router &amp; TypeScript.
-              </Text>
-              <View className="flex-row items-center gap-4">
-                <Link href="/about" asChild>
-                  <Pressable accessibilityRole="link">
-                    <Text className="text-xs font-medium text-slate-400 hover:text-emerald-400">
-                      Credentials
-                    </Text>
-                  </Pressable>
-                </Link>
-                <Link href="/projects" asChild>
-                  <Pressable accessibilityRole="link">
-                    <Text className="text-xs font-medium text-slate-400 hover:text-emerald-400">
-                      Projects
-                    </Text>
-                  </Pressable>
-                </Link>
-                <Link href="/contact" asChild>
-                  <Pressable accessibilityRole="link">
-                    <Text className="text-xs font-medium text-slate-400 hover:text-emerald-400">
-                      Contact
-                    </Text>
-                  </Pressable>
-                </Link>
+              <View className="flex-row items-center gap-2.5">
+                <View className="w-8 h-8 rounded-full bg-light-primary items-center justify-center">
+                  <Text className="text-light-on-primary font-bold text-sm">
+                    {profile.brandMark}
+                  </Text>
+                </View>
+                <Text className="text-sm text-light-on-surface-variant font-medium">
+                  {profile.fullName}
+                </Text>
               </View>
+              <Text className="text-sm text-light-on-surface-variant">
+                © {new Date().getFullYear()} {profile.brandLabel} Gomez. Built
+                with care.
+              </Text>
             </View>
           </Container>
         </View>

@@ -14,6 +14,7 @@ interface NavItem {
   mobileLabel: string;
   icon: IoniconName;
   activeIcon: IoniconName;
+  isPrimaryCta?: boolean;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -36,10 +37,10 @@ const NAV_ITEMS: readonly NavItem[] = [
   {
     href: "/projects",
     matchPrefix: "/projects",
-    label: "Projects",
-    mobileLabel: "Projects",
-    icon: "code-slash-outline",
-    activeIcon: "code-slash",
+    label: "Portfolio",
+    mobileLabel: "Portfolio",
+    icon: "grid-outline",
+    activeIcon: "grid",
   },
   {
     href: "/contact",
@@ -48,6 +49,7 @@ const NAV_ITEMS: readonly NavItem[] = [
     mobileLabel: "Contact",
     icon: "mail-outline",
     activeIcon: "mail",
+    isPrimaryCta: true,
   },
 ];
 
@@ -60,12 +62,14 @@ function isRouteActive(pathname: string, matchPrefix: string): boolean {
 
 export interface NavbarProps {
   variant?: "top" | "bottom";
+  brandMark?: string;
   brandName?: string;
 }
 
 export function Navbar({
   variant = "top",
-  brandName = "Gabrielle Gomez",
+  brandMark = "G",
+  brandName = "Gabby",
 }: NavbarProps) {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -73,7 +77,7 @@ export function Navbar({
   if (variant === "bottom") {
     return (
       <View
-        className="md:hidden bg-slate-950/95 border-t border-slate-800"
+        className="md:hidden bg-light-surface border-t border-light-surface-container"
         style={{ paddingBottom: Math.max(insets.bottom, 8) }}
       >
         <View className="flex-row items-center justify-around pt-2 px-2">
@@ -85,18 +89,20 @@ export function Navbar({
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
                   className={`flex-1 items-center justify-center py-1.5 rounded-xl mx-0.5 ${
-                    active ? "bg-emerald-500/10" : "bg-transparent"
+                    active ? "bg-light-surface-container-low" : "bg-transparent"
                   }`}
                 >
                   <Ionicons
                     name={active ? item.activeIcon : item.icon}
                     size={20}
-                    color={active ? "#34d399" : "#94a3b8"}
+                    color={active ? "#7800CE" : "#4D4354"}
                   />
                   <Text
                     numberOfLines={1}
-                    className={`text-[11px] mt-1 font-medium ${
-                      active ? "text-emerald-400" : "text-slate-400"
+                    className={`text-[11px] mt-1 font-semibold ${
+                      active
+                        ? "text-light-primary"
+                        : "text-light-on-surface-variant"
                     }`}
                   >
                     {item.mobileLabel}
@@ -112,52 +118,71 @@ export function Navbar({
 
   return (
     <View
-      className={`bg-slate-950/95 border-b border-slate-800/90 z-40 ${
+      className={`bg-light-surface/95 border-b border-light-surface-container z-40 ${
         Platform.OS === "web" ? "sticky top-0" : ""
       }`}
       style={{ paddingTop: Platform.OS === "web" ? 0 : insets.top }}
     >
       <Container>
-        <View className="h-16 flex-row items-center justify-between gap-4">
+        <View className="h-[72px] flex-row items-center justify-between gap-4">
+          {/* Brand Logo: Purple Circle "G" + Gabby */}
           <Link href="/" asChild>
             <Pressable
               accessibilityRole="link"
-              className="flex-row items-center gap-3 active:opacity-80"
+              className="flex-row items-center gap-2.5 active:opacity-80"
             >
-              <View className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 items-center justify-center">
-                <Text className="text-emerald-400 font-extrabold text-sm tracking-tight">
-                  GG
+              <View className="w-10 h-10 rounded-full bg-light-primary items-center justify-center shadow-sm">
+                <Text className="text-light-on-primary font-extrabold text-lg">
+                  {brandMark}
                 </Text>
               </View>
-              <View>
-                <Text className="text-slate-100 font-bold text-sm sm:text-base tracking-tight">
-                  {brandName}
-                </Text>
-                <Text className="text-[11px] text-slate-400">
-                  BSCS • Developer • Reservist
-                </Text>
-              </View>
+              <Text className="text-light-on-surface font-bold text-xl tracking-tight">
+                {brandName}
+              </Text>
             </Pressable>
           </Link>
 
           {/* Desktop / Tablet horizontal navigation */}
-          <View className="hidden md:flex flex-row items-center gap-1.5">
+          <View className="hidden md:flex flex-row items-center gap-3">
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(pathname, item.matchPrefix);
+
+              if (item.isPrimaryCta) {
+                return (
+                  <Link key={item.matchPrefix} href={item.href} asChild>
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityState={{ selected: active }}
+                      className={`px-5 py-2.5 rounded-lg shadow-sm transition-colors ${
+                        active
+                          ? "bg-light-primary-container"
+                          : "bg-light-primary hover:bg-light-primary-container"
+                      }`}
+                    >
+                      <Text className="text-sm font-semibold text-light-on-primary">
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  </Link>
+                );
+              }
+
               return (
                 <Link key={item.matchPrefix} href={item.href} asChild>
                   <Pressable
                     accessibilityRole="link"
                     accessibilityState={{ selected: active }}
-                    className={`px-3.5 py-2 rounded-lg border transition-colors ${
+                    className={`px-4 py-2 rounded-lg transition-colors ${
                       active
-                        ? "bg-emerald-500/15 border-emerald-500/40"
-                        : "bg-transparent border-transparent hover:bg-slate-900 hover:border-slate-800"
+                        ? "bg-light-primary"
+                        : "bg-transparent hover:bg-light-surface-container-low"
                     }`}
                   >
                     <Text
-                      className={`text-sm font-medium ${
-                        active ? "text-emerald-400" : "text-slate-300"
+                      className={`text-sm font-semibold ${
+                        active
+                          ? "text-light-on-primary"
+                          : "text-light-on-surface-variant hover:text-light-primary"
                       }`}
                     >
                       {item.label}
@@ -168,13 +193,17 @@ export function Navbar({
             })}
           </View>
 
-          {/* Compact mobile badge on the right */}
-          <View className="flex md:hidden flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800">
-            <View className="h-2 w-2 rounded-full bg-emerald-400" />
-            <Text className="text-[11px] font-medium text-slate-300">
-              Caloocan, PH
-            </Text>
-          </View>
+          {/* Mobile right-side quick CTA */}
+          <Link href="/contact" asChild>
+            <Pressable
+              accessibilityRole="link"
+              className="flex md:hidden flex-row items-center gap-1.5 px-3.5 py-2 rounded-lg bg-light-primary active:opacity-90"
+            >
+              <Text className="text-xs font-semibold text-light-on-primary">
+                Say Hello!
+              </Text>
+            </Pressable>
+          </Link>
         </View>
       </Container>
     </View>

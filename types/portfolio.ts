@@ -1,16 +1,22 @@
+import type { ImageSource } from "expo-image";
+
 export type DataSourceMode = "static" | "database";
 
-export type AccentTone = "emerald" | "amber";
+export type AccentTone = "primary" | "tertiary";
 
 export type ExperienceCategory = "military" | "campus" | "hospitality";
 
 export type CertificationCategory = "tech" | "tesda" | "leadership";
+
+export type ProjectCategory = "tech" | "culinary" | "ops";
 
 export type SocialPlatform = "email" | "github" | "linkedin" | "facebook";
 
 export interface Profile {
   fullName: string;
   displayName: string;
+  brandMark: string;
+  brandLabel: string;
   greetingName: string;
   nicknames: readonly string[];
   dateOfBirth: string;
@@ -19,12 +25,14 @@ export interface Profile {
   headline: string;
   shortIntro: string;
   availabilityNote: string;
-  avatarUri: string;
+  avatarSource: ImageSource;
+  secondaryPhotoSource: ImageSource;
   siteUrl: string;
 }
 
 export interface HighlightStat {
   id: string;
+  metric: string;
   eyebrow: string;
   title: string;
   detail: string;
@@ -82,6 +90,8 @@ export interface ProjectItem {
   title: string;
   shortSummary: string;
   fullDescription: ProjectCaseStudy;
+  category: ProjectCategory;
+  categoryLabel: string;
   techTags: readonly string[];
   liveUrl: string;
   githubUrl: string;
