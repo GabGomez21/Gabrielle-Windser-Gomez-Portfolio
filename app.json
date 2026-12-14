@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Gabrielle Windser Gomez",
+    "slug": "gabrielle-gomez-portfolio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "gabgomez",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#020617",
+    "splash": {
+      "backgroundColor": "#020617"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gabriellegomez.portfolio"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#020617"
+      },
+      "package": "com.gabriellegomez.portfolio"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "name": "Gabrielle Windser Gomez — Portfolio",
+      "shortName": "Gab Gomez",
+      "description": "Portfolio of Gabrielle Windser Asiado Gomez — Computer Science Student, Full-Stack & Cross-Platform Developer, and Philippine Army Reservist.",
+      "themeColor": "#020617",
+      "backgroundColor": "#020617"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
